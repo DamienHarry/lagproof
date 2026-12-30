@@ -28,6 +28,8 @@ node lagproof.cjs examples/compatible.csv examples/history.csv --lag 90m --requi
 
 The first run reports five matches, two optimal delay windows and two rows in the conflict. The second prints exact windows and record numbers. The third returns success.
 
+**Review it alongside a build.** Save **Export → Counts JSON** or redirect the default CLI output. [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#lag) can compare the minimum misses at one shared delay with `maxUnreproducibleRows`. The six quotes give one miss even though all six are possible individually. Use `--require current` in LagProof to check the selected delay itself.
+
 ## Only have prices?
 
 A price can change and then come back. [Three invoices](https://damienharry.github.io/DamienHarry/demos/lagproof/#values) demonstrate why testing every pair can miss a conflict.

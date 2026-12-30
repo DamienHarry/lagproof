@@ -28,6 +28,8 @@ node lagproof.cjs examples/compatible.csv examples/history.csv --lag 90m --requi
 
 第一条命令显示 5 条吻合、2 段最佳区间和 2 条冲突记录。第二条输出每行的精确时间区间及来源记录号。第三条检查修正后的报价，退出码为 0。
 
+**与构建报告一起审查**　在「导出 → 计数 JSON」保存报告，交给 [BuildSlip](https://damienharry.github.io/DamienHarry/demos/buildslip/#lag-zh) 和其他检查一起审阅。六笔报价逐笔都能复现，统一延迟下至少一笔无法复现。用 `maxUnreproducibleRows` 限制这个数量。要检查所选延迟本身，请用 LagProof 的 `--require current`。
+
 ## 只保存了金额怎么办
 
 价格改过又恢复，就可能出现多个可行区间。在[三张发票示例](https://damienharry.github.io/DamienHarry/demos/lagproof/#values-zh)中，任意两张都能同时吻合，三张却不能。
