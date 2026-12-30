@@ -50,10 +50,12 @@ node lagproof.cjs examples/values.csv examples/changes.csv --format proof > conf
 
 ## 输入格式
 
-| 表格 | 必填列 | 可选列 |
-| --- | --- | --- |
-| [事件表](examples/events.csv) | `event_id`、`entity`、`decision_at` | `used_revision` 或 `used_value` |
-| [历史表](examples/history.csv) | `entity`、`effective_at`、`available_at`、`revision`、`value` | 忽略其他列 |
+| 表格 | 必填列 |
+| --- | --- |
+| [事件表](examples/events.csv) | `event_id`、`entity`、`decision_at` |
+| [历史表](examples/history.csv) | `entity`、`effective_at`、`available_at`、`revision`、`value` |
+
+检查已保存的结果时，在事件表加入 `used_revision` 或 `used_value`。其他列会被忽略。
 
 事件发生在 `t` 时，只考虑在 `t` 时已经生效、并且在 `t + 延迟` 时已可用的版本。先选生效时间最晚的，再选可用时间最晚的。延迟再长也不能选到事件之后才生效的价格。事后结果使用输入历史中所有已经生效的版本，允许晚录入的修订参与。
 

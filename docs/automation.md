@@ -4,11 +4,11 @@
 
 A decision log can pass one test and fail another. Choose the question that belongs in your pipeline.
 
-| Requirement | Meaning | Example |
-| --- | --- | --- |
-| `common` | One allowed delay exists that fits every saved entry. | Check whether a documented rule could explain the export. |
-| `current` | The specific delay given by `--lag` fits every saved entry. | Verify the promised 90-minute refresh. |
-| `stable` | The selected revision equals hindsight on every row. | Check whether later data in this file could change any selected revision. |
+| Rule | What the pipeline checks |
+| --- | --- |
+| `common` | Some allowed delay matches every saved entry. Use this to test whether one rule could explain the export. |
+| `current` | The specific delay given by `--lag` matches every saved entry. Try the promised 90-minute refresh. |
+| `stable` | The selected revision equals hindsight on every row. Check whether later data in this file could change the result. |
 
 When a row has no revision in either view, it passes `stable`. A late first match fails it. A revision change that preserves the amount also fails it. Without saved evidence only `stable` is available.
 

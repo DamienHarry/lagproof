@@ -53,10 +53,12 @@ Expect `impossible = 1` and `necessary = 1` on every line. The query checks the 
 
 ## Inputs
 
-| Table | Required columns | Optional evidence |
-| --- | --- | --- |
-| [Events](examples/events.csv) | `event_id`, `entity`, `decision_at` | `used_revision` or `used_value` |
-| [History](examples/history.csv) | `entity`, `effective_at`, `available_at`, `revision`, `value` | Extra columns ignored |
+| Table | Required columns |
+| --- | --- |
+| [Events](examples/events.csv) | `event_id`, `entity`, `decision_at` |
+| [History](examples/history.csv) | `entity`, `effective_at`, `available_at`, `revision`, `value` |
+
+Add `used_revision` or `used_value` to the event table to test a saved result. Extra columns are ignored.
 
 **At a decision time** `t`, use only revisions effective by `t` and available by `t + delay`. Choose the latest effective time, then the latest availability. A later delay cannot admit a future-effective rate. Hindsight means the highest-priority effective revision in the supplied history, including late releases.
 
