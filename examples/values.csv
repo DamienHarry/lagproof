@@ -1,0 +1,4 @@
+event_id,entity,decision_at,used_value
+INV-01,East,2026-04-20T08:00:00Z,18
+INV-02,North,2026-04-20T08:10:00Z,21
+INV-03,West,2026-04-20T08:30:00Z,13

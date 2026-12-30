@@ -1,0 +1,7 @@
+event_id,entity,decision_at,used_revision
+Q-104,Standard,2026-03-02T09:00:00Z,S1
+Q-218,Express,2026-03-02T10:00:00Z,X2
+Q-307,Island,2026-03-02T11:00:00+02:00,I2
+Q-410,Local,2026-03-02T10:00:00Z,L1
+Q-512,Cold,2026-03-02T12:00:00Z,C1
+Q-603,Bulky,2026-03-02T08:00:00Z,B1

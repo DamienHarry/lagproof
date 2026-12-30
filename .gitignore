@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+# Keep private exports out of source control.
+*.csv
+*.tsv
+*.xlsx
+lagproof-*.json
+lagproof-*.sql
+!examples/*.csv
+!examples/shipping.xlsx
+.ruff_cache/
