@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JSHASH@@'; style-src 'sha256-@@CSSHASH@@'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>LagProof · Replay a historical join</title>
+  <meta name="description" content="Can one refresh delay reproduce every saved row? Replay two tables locally, see exactly where the records disagree and export a checkable SQL example.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%233c39a4'/%3E%3Cpath d='M9 14h15m-8 12h15' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M24 8v12M16 20v12' stroke='%2382f1ce' stroke-width='3'/%3E%3C/svg%3E">
+  <style>@@CSS@@</style>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-mark" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#4039aa"/>
+      <path d="M9 14h15M16 26h15" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M24 8v12M16 20v12" stroke="#88f2ce" stroke-width="3"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/>
+    </symbol>
+    <symbol id="icon-question" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1.2-2 1.4-2 2.8m0 3h.01"/>
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 15V3M7 8l5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 15V3m-5 7 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="icon-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="icon-band" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M4 12h16M8 8l-4 4 4 4m8-8 4 4-4 4"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1m-.1 6h.1m-.1 6h.1"/></symbol>
+  </svg>
+  <a id="skip" class="skip" href="#replay" data-en="Skip to replay" data-zh="跳至时间轴">Skip to replay</a>
+  <header id="top">
+    <div class="wrap nav">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#icon-mark"></use></svg>
+        LagProof
+      </div>
+      <span class="local muted"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+        <span data-en="Runs locally" data-zh="仅在本机运行"></span>
+      </span>
+      <div id="actions" class="actions"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>This offline tool needs JavaScript. 请启用 JavaScript 以运行离线工具。</noscript>
+    <section class="intro" aria-labelledby="headline">
+      <div class="row intro-row">
+        <div class="switch" id="examples" role="group"></div>
+        <div class="source-details muted" id="source"></div>
+      </div>
+      <div id="verdict" class="lead"></div>
+      <h1 id="headline" tabindex="-1"></h1>
+      <p id="summary"></p>
+    </section>
+    <div id="overview">
+      <section class="chart" id="replay" aria-labelledby="clock-label" tabindex="-1">
+        <div class="chart-head">
+          <h2 id="clock-label" data-en="Replay delay" data-zh="回放延迟"></h2>
+          <div class="clock-tools" id="clock-tools">
+            <button type="button" id="back"><svg class="icon" aria-hidden="true"><use href="#icon-prev"></use></svg></button>
+            <div class="readout">
+              <input id="delay" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="15" value="0" aria-describedby="delay-hint">
+              <select id="grid"></select>
+            </div>
+            <button type="button" id="forward"><svg class="icon" aria-hidden="true"><use href="#icon-next"></use></svg></button>
+          </div>
+          <div id="live"></div>
+        </div>
+        <p id="delay-hint" class="sr" data-en="Enter whole units. Changing the unit changes the permitted delay grid." data-zh="请输入整数。切换单位也会改变允许的延迟步长。"></p>
+        <div class="plot" id="plot">
+          <div class="axis">
+            <button type="button" id="reset" data-en="Jump to 0" data-zh="回到起点"></button>
+            <div class="track">
+              <div id="ticks" aria-hidden="true"></div>
+              <input id="scrub" type="range" min="0" value="0" step="1">
+            </div>
+          </div>
+          <div id="bars"></div>
+        </div>
+        <div class="chart-footer">
+          <div class="legend" id="legend"></div>
+          <div id="plot-page"></div>
+        </div>
+      </section>
+      <section class="card proof" id="proof" aria-labelledby="proof-label"></section>
+    </div>
+    <div id="evidence-note" hidden></div>
+    <section class="ledger card" aria-labelledby="ledger-title">
+      <div id="money"></div>
+      <div class="ledger-head">
+        <h2 id="ledger-title" data-en="Event ledger" data-zh="逐笔核对"></h2>
+        <div class="filters">
+          <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input type="search" maxlength="128" autocomplete="off" spellcheck="false" id="search">
+          </label>
+          <select id="filter"></select>
+        </div>
+      </div>
+      <div id="table"></div>
+      <div class="ledger-foot">
+        <span id="showing"></span>
+        <div id="ledger-page"></div>
+      </div>
+    </section>
+    <div class="footnotes" id="method"></div>
+  </main>
+  <footer class="wrap" id="foot"></footer>
+  <div class="sr" id="announce" role="status" aria-live="polite"></div>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" id="dismiss"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+  </dialog>
+  <script>@@JS@@</script>
+</body>
+</html>

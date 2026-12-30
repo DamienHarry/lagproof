@@ -1,0 +1,59 @@
+name: LagProof
+description: Replay saved joins and check whether one refresh delay can explain every event.
+author: DamienHarry
+branding:
+  icon: clock
+  color: purple
+inputs:
+  events:
+    description: Workspace-relative events CSV, TSV or combined XLSX
+    required: true
+  history:
+    description: Workspace-relative history table. Omit for one combined workbook.
+    default: ""
+  events_sheet:
+    description: Explicit worksheet for events
+    default: ""
+  history_sheet:
+    description: Explicit worksheet for revisions
+    default: ""
+  map:
+    description: Workspace-relative path to a JSON column map
+    default: ""
+  mode:
+    description: auto, revision, value or none
+    default: auto
+  decimal:
+    description: Compare values as exact decimals
+    default: "false"
+  step:
+    description: Delay grid in ms, s, m or h
+    default: ms
+  lag:
+    description: Delay to inspect, such as 90m
+    default: "0"
+  require:
+    description: Require a common delay, a match at the current delay or stable revisions
+    default: common
+  enforce:
+    description: Fail a valid check when the chosen condition is false. Input errors always fail.
+    default: "true"
+  language:
+    description: Step summary language, en or zh-CN
+    default: en
+outputs:
+  pass:
+    description: Whether the selected condition holds
+  events:
+    description: Number of decision rows
+  current_misses:
+    description: Rows that disagree at the selected delay, empty without a saved column
+  minimum_misses:
+    description: Fewest unmatched saved rows across every grid delay, empty without a saved column
+  unreachable:
+    description: Individually impossible saved rows, empty without a saved column
+  revised:
+    description: Rows whose selected revision or presence differs from hindsight
+runs:
+  using: node24
+  main: action.cjs
